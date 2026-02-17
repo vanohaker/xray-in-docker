@@ -1,0 +1,23 @@
+services:
+  xray-client:
+    build: .
+    container_name: xray-client
+    restart: unless-stopped
+    environment:
+      # --- one of the two is required ---
+      SUB_URL: "${SUB_URL}"
+      # VLESS_URI: "${VLESS_URI}"
+
+      SOCKS_PORT: "${SOCKS_PORT:-1080}"
+      SERVER_INDEX: "${SERVER_INDEX:-0}"
+      LOG_LEVEL: "${LOG_LEVEL:-warning}"
+    ports:
+      - "${SOCKS_PORT:-1080}:${SOCKS_PORT:-1080}"
+
+  # Example: another container using the proxy
+  # app:
+  #   image: curlimages/curl
+  #   depends_on: [xray-client]
+  #   environment:
+  #     ALL_PROXY: "socks5://xray-client:1080"
+  #   command: ["curl", "--proxy", "socks5h://xray-client:1080", "https://ifconfig.me"]
